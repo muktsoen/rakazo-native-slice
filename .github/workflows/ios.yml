@@ -1,0 +1,54 @@
+name: build-ipa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project RakazoSlice.xcodeproj \
+            -scheme RakazoSlice \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -40
+
+      - name: Package IPA
+        run: |
+          app="build/Build/Products/Release-iphoneos/RakazoSlice.app"
+          test -d "$app"
+          rm -rf Payload && mkdir Payload
+          cp -R "$app" Payload/
+          zip -qry RakazoSlice-unsigned.ipa Payload
+          shasum -a 256 RakazoSlice-unsigned.ipa | tee sha256.txt
+          ls -lh RakazoSlice-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RakazoSlice-unsigned
+          path: |
+            RakazoSlice-unsigned.ipa
+            sha256.txt
