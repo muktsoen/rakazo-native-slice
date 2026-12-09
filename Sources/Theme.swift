@@ -40,9 +40,14 @@ enum Theme {
 
     /// The only hues in the app: one per bot.
     static let botColors: [Color] = [
-        Color(hex: 0xE5484D), Color(hex: 0xF76B15), Color(hex: 0xFFB224),
-        Color(hex: 0x30A46C), Color(hex: 0x12A594), Color(hex: 0x0091FF),
-        Color(hex: 0x6E56CF), Color(hex: 0xD6409F),
+        Color(hex: 0xE5484D),
+        Color(hex: 0xF76B15),
+        Color(hex: 0xFFB224),
+        Color(hex: 0x30A46C),
+        Color(hex: 0x12A594),
+        Color(hex: 0x0091FF),
+        Color(hex: 0x6E56CF),
+        Color(hex: 0xD6409F),
     ]
 }
 
@@ -64,4 +69,10 @@ enum Radius {
     static let card: CGFloat = 16
     static let bubble: CGFloat = 19
     static let sheet: CGFloat = 28
+}
+
+extension Color {
+    init(hex: UInt32, alpha: Double = 1) {
+        self.init(uiColor: UIColor(hex: hex, alpha: alpha))
+    }
 }
